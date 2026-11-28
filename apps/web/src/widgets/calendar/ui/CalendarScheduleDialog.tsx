@@ -65,6 +65,7 @@ export function CalendarScheduleDialog({
         <div className="flex flex-col gap-4">
           {items.map((item) => {
             const href = getCalendarScheduleLink(item);
+            const time = scheduleTime(item);
             const content = (
               <>
                 <span
@@ -80,8 +81,15 @@ export function CalendarScheduleDialog({
                     {item.title}
                   </Text>
                   <div className="typo-body-14-regular flex flex-wrap items-center gap-x-2 text-gray-500">
-                    <span>{scheduleTime(item)}</span>
-                    <span aria-hidden="true" className="h-2 w-px bg-gray-200" />
+                    {time && (
+                      <>
+                        <span>{time}</span>
+                        <span
+                          aria-hidden="true"
+                          className="h-2 w-px bg-gray-200"
+                        />
+                      </>
+                    )}
                     <span>
                       {CALENDAR_EVENTS_TYPE_MAP[
                         item.type as CalendarScheduleType

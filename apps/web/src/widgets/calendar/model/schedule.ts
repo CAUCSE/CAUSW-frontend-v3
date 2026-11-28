@@ -18,11 +18,5 @@ export function schedulesOnDate(items: CalendarScheduleItem[], date: Date) {
 export function scheduleTime(item: CalendarScheduleItem) {
   const start = item.start.split('T')[1]?.slice(0, 5);
   const end = item.end.split('T')[1]?.slice(0, 5);
-  if (
-    !start ||
-    !end ||
-    (start === '00:00' && (end === '23:59' || end === '00:00'))
-  )
-    return '종일';
-  return `${start}–${end}`;
+  return start && end ? `${start}–${end}` : null;
 }

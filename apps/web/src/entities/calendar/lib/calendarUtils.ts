@@ -13,8 +13,9 @@ const SCHEDULE_COLORS: Partial<Record<string, CalendarEvent['color']>> = {
   CEREMONY: 'purple',
 };
 
-export const getCalendarScheduleColor = (item: CalendarScheduleItem) =>
-  item.color ?? SCHEDULE_COLORS[item.type] ?? 'gray';
+export const getCalendarScheduleColor = (
+  item: Pick<CalendarScheduleItem, 'type' | 'color'>,
+) => item.color ?? SCHEDULE_COLORS[item.type] ?? 'gray';
 
 export const getCalendarScheduleLink = (item: CalendarScheduleItem) => {
   if (item.type === 'CEREMONY') {
