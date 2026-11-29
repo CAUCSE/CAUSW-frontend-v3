@@ -21,6 +21,7 @@ const resizeImage = async (file: File, maxSize: number): Promise<File> => {
   }
 
   const workerCode = `
+    console.log('start');
     self.onmessage = async (event) => {
       const resizeScale = 0.95;
       const { file, maxSize } = event.data;
@@ -38,43 +39,87 @@ const resizeImage = async (file: File, maxSize: number): Promise<File> => {
         let width = baseWidth;
         let height = baseHeight;
 
-        original.close();
-        original = null;
-
-        let resizeCount = -1;
-
-        while (true) {
-          resizeCount = resizeCount + 1;
-
-          if (resizeCount == 0) {// 처음에 일정 사이즈로 줄이고 시작
-            if (baseWidth * baseHeight > 50 * 1000 * 1000) { //임의로 정한 값
-              const ratio = Math.sqrt((50 * 1000 * 1000) / (baseWidth * baseHeight));
-              baseWidth = baseWidth * ratio;
-              baseHeight = baseHeight * ratio;
+        if (file.type === 'image/png') { // png일 경우 투명을 포함하고 있는지 확인
+          console.log("png다");
+          const canvasForCheckingPng = new OffscreenCanvas(baseWidth, baseHeight);
+          const ctxForCheckingPng = canvasForCheckingPng.getContext('2d', { willReadFrequently: true });
+          ctxForCheckingPng.drawImage(original, 0, 0);
+          const { data } = ctxForCheckingPng.getImageData(0, 0, baseWidth, baseHeight);
+          let hasAlpha = false;
+          for (let i = 3; i < data.length; i += 4) {
+            if (data[i] < 255) {
+              hasAlpha = true;
+              break;
             }
-            width = baseWidth;
-            height = baseHeight;
-          } else {
-            width = Math.max(1, Math.floor(baseWidth * (resizeScale ** resizeCount)));
-            height = Math.max(1, Math.floor(baseHeight * (resizeScale ** resizeCount)));
           }
-          
-          bitmap = await createImageBitmap(file, {
-            resizeWidth: width,
-            resizeHeight: height,
-            resizeQuality: 'low',
-            colorSpaceConversion: 'none',
-            premultiplyAlpha: 'none',
+          console.log("드디어끝났네");
+          original.close();
+          original = null;
+          if (hasAlpha) {
+            console.log("투명하다");
+            let resizeCount = -1;
+            console.log("뭐야왜멈춰");
+            while (true) {
+              console.log(resizeCount);
+              resizeCount = resizeCount + 1;
+
+              if (resizeCount == 0) {// 처음에 일정 사이즈로 줄이고 시작
+                if (baseWidth * baseHeight > 50 * 1000 * 1000) { //임의로 정한 값
+                  const ratio = Math.sqrt((50 * 1000 * 1000) / (baseWidth * baseHeight));
+                  baseWidth = baseWidth * ratio;
+                  baseHeight = baseHeight * ratio;
+                }
+                width = baseWidth;
+                height = baseHeight;
+              } else {
+                width = Math.max(1, Math.floor(baseWidth * (resizeScale ** resizeCount)));
+                height = Math.max(1, Math.floor(baseHeight * (resizeScale ** resizeCount)));
+              }
+              
+              bitmap = await createImageBitmap(file, {
+                resizeWidth: width,
+                resizeHeight: height,
+                resizeQuality: 'low',
+                colorSpaceConversion: 'none',
+                premultiplyAlpha: 'none',
+              });
+
+              const canvas = new OffscreenCanvas(
+                bitmap.width,
+                bitmap.height,
+              );
+
+              const ctx = canvas.getContext('2d', {
+                alpha: true,
+                colorSpace: 'display-p3',
+              });
+
+              ctx.drawImage(bitmap, 0, 0);
+
+              bitmap.close();
+              bitmap = null;
+
+              const blob = await canvas.convertToBlob({ type: 'image/png', quality: 0.9 });
+              console.log(blob.size);
+              if (blob.size <= maxSize) {
+                self.postMessage({ blob });
+                return;
+              }
+            }
+          }
+        } // 투명을 가진 png가 아닐 경우
+          original.close();
+          original = null;
+          console.log("둘다아야냐ㅑ냐냐냐냐냐냐냐냔");
+          const canvas = new OffscreenCanvas(baseWidth, baseHeight);
+          const ctx = canvas.getContext('2d', {
+            alpha: false,
+            colorSpace: 'display-p3',
           });
 
-          const canvas = new OffscreenCanvas(
-            bitmap.width,
-            bitmap.height,
-          );
-
-          const ctx = canvas.getContext('2d', {
-            alpha: true,
-            colorSpace: 'display-p3',
+          bitmap = await createImageBitmap(file, {
+            colorSpaceConversion: 'none',
+            premultiplyAlpha: 'none',
           });
 
           ctx.drawImage(bitmap, 0, 0);
@@ -82,13 +127,42 @@ const resizeImage = async (file: File, maxSize: number): Promise<File> => {
           bitmap.close();
           bitmap = null;
 
-          const blob = await canvas.convertToBlob({ type: 'image/png' });
-          console.log(blob.size);
+          let blob = await canvas.convertToBlob({
+            type: 'image/jpeg',
+          });
+
           if (blob.size <= maxSize) {
             self.postMessage({ blob });
             return;
           }
-        }
+
+          const qualities = [
+            0.9,
+            0.8,
+            0.7,
+            0.6,
+            0.5,
+            0.4,
+            0.3,
+            0.2,
+            0.1,
+          ];
+
+          for (const quality of qualities) {
+            blob = await canvas.convertToBlob({
+              type: 'image/jpeg',
+              quality,
+            });
+
+            if (blob.size <= maxSize) {
+              self.postMessage({ blob });
+              return;
+            }
+          }
+
+          self.postMessage({ blob });
+          return;
+        
       } catch (error) {
         self.postMessage({
           error: error instanceof Error
