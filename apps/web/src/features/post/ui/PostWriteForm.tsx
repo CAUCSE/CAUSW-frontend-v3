@@ -19,6 +19,7 @@ import {
 
 import { useNativeBackGuard } from '@/shared/hooks';
 import { ImageUploadField, type ImageUploadFieldRef } from '@/shared/ui';
+import { isMobile } from '@/shared/utils';
 
 import { mapPostCreateFormToDto, mapPostUpdateFormToDto } from '../lib/mappers';
 import { useCreatePostMutation, useUpdatePostMutation } from '../model';
@@ -159,8 +160,8 @@ export const PostWriteForm = ({
         as="form"
         onSubmit={handleSubmit(onSubmit)}
         gap="none"
-        //className="h-full"
-        style={{ height: `${visualViewPortHeight}px` }}
+        className={!isMobile ? 'h-full' : undefined}
+        style={isMobile ? { height: `${visualViewPortHeight}px` } : undefined}
       >
         <PostWriteHeader isSubmitActive={isValid} onBack={handleBack} />
 
