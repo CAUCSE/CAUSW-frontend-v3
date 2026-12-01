@@ -17,9 +17,12 @@ import {
   usePostCreateForm,
 } from '@/entities/post';
 
-import { useNativeBackGuard } from '@/shared/hooks';
+import {
+  useNativeBackGuard,
+  useBreakpoint,
+  useVisualViewportHeight,
+} from '@/shared/hooks';
 import { ImageUploadField, type ImageUploadFieldRef } from '@/shared/ui';
-import { isMobile } from '@/shared/utils';
 
 import { mapPostCreateFormToDto, mapPostUpdateFormToDto } from '../lib/mappers';
 import { useCreatePostMutation, useUpdatePostMutation } from '../model';
@@ -138,21 +141,9 @@ export const PostWriteForm = ({
     }
   }, [boards, currentBoardId, setValue]);
 
-  const [visualViewPortHeight, setVisualViewPortHeight] = useState(
-    window.visualViewport?.height,
-  );
+  const visualViewPortHeight = useVisualViewportHeight();
 
-  useEffect(() => {
-    const visualViewport = window.visualViewport;
-    const handleResize = () => {
-      setVisualViewPortHeight(visualViewport?.height);
-    };
-    visualViewport?.addEventListener('resize', handleResize);
-    handleResize();
-    return () => {
-      visualViewport?.removeEventListener('resize', handleResize);
-    };
-  }, []);
+  const { isMobileSize } = useBreakpoint();
 
   return (
     <FormProvider {...form}>
@@ -160,8 +151,10 @@ export const PostWriteForm = ({
         as="form"
         onSubmit={handleSubmit(onSubmit)}
         gap="none"
-        className={!isMobile ? 'h-full' : undefined}
-        style={isMobile ? { height: `${visualViewPortHeight}px` } : undefined}
+        className={!isMobileSize ? 'h-full' : undefined}
+        style={
+          isMobileSize ? { height: `${visualViewPortHeight}px` } : undefined
+        }
       >
         <PostWriteHeader isSubmitActive={isValid} onBack={handleBack} />
 
