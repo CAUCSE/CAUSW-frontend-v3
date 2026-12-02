@@ -37,11 +37,6 @@ catalogs:
       specifier: ^5.0.0
       version: 5.0.9
 
-patchedDependencies:
-  '@causw/core@0.1.0':
-    hash: bumgoa6rewhj52mcsxfvnjapuu
-    path: patches/@causw__core@0.1.0.patch
-
 importers:
 
   .:
@@ -303,8 +298,8 @@ importers:
   packages/design-system/cds:
     dependencies:
       '@causw/core':
-        specifier: ^0.1.0
-        version: 0.1.0(patch_hash=bumgoa6rewhj52mcsxfvnjapuu)(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.1(react@19.2.1))(react@19.2.1)(tailwindcss@4.1.18)
+        specifier: ^0.2.0
+        version: 0.2.0(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.1(react@19.2.1))(react@19.2.1)(tailwindcss@4.1.18)
       '@causw/design-system':
         specifier: ^0.0.42
         version: 0.0.42(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.1(react@19.2.1))(react@19.2.1)(tailwindcss@4.1.18)
@@ -528,8 +523,8 @@ packages:
       react: '>=18'
       react-dom: '>=18'
 
-  '@causw/core@0.1.0':
-    resolution: {integrity: sha512-mtsC1tADsW5Wz2dmsi3xjo1J9rFP4m03inzTR0TIa9N2iQBdzhSLjTbPfVBpqUCcfIhOYNFoN3CnvmlqY6pUpw==}
+  '@causw/core@0.2.0':
+    resolution: {integrity: sha512-WXYvS3UeEYaLgohCAuX25loSX8now9XNKq7uVncfBd8enP9m+iihy7MldCuz8/PbIBnoI0ampk1EJpyQDvj+5w==}
     peerDependencies:
       react: '>=18'
       react-dom: '>=18'
@@ -5259,7 +5254,7 @@ snapshots:
       - '@types/react-dom'
       - tailwindcss
 
-  '@causw/core@0.1.0(patch_hash=bumgoa6rewhj52mcsxfvnjapuu)(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.1(react@19.2.1))(react@19.2.1)(tailwindcss@4.1.18)':
+  '@causw/core@0.2.0(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.1(react@19.2.1))(react@19.2.1)(tailwindcss@4.1.18)':
     dependencies:
       '@causw/icons': 1.1.0(react@19.2.1)
       '@causw/tokens': 0.1.0

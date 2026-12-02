@@ -38,10 +38,5 @@
       "eslint --cache --fix",
       "prettier --cache --write"
     ]
-  },
-  "pnpm": {
-    "patchedDependencies": {
-      "@causw/core@0.1.0": "patches/@causw__core@0.1.0.patch"
-    }
   }
 }
