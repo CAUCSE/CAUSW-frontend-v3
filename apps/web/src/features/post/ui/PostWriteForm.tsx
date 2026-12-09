@@ -17,7 +17,11 @@ import {
   usePostCreateForm,
 } from '@/entities/post';
 
-import { useNativeBackGuard } from '@/shared/hooks';
+import {
+  useNativeBackGuard,
+  useBreakpoint,
+  useVisualViewportHeight,
+} from '@/shared/hooks';
 import { ImageUploadField, type ImageUploadFieldRef } from '@/shared/ui';
 
 import { mapPostCreateFormToDto, mapPostUpdateFormToDto } from '../lib/mappers';
@@ -137,13 +141,20 @@ export const PostWriteForm = ({
     }
   }, [boards, currentBoardId, setValue]);
 
+  const visualViewPortHeight = useVisualViewportHeight();
+
+  const { isMobileSize } = useBreakpoint();
+
   return (
     <FormProvider {...form}>
       <VStack
         as="form"
         onSubmit={handleSubmit(onSubmit)}
         gap="none"
-        className="h-full"
+        className={!isMobileSize ? 'h-full' : undefined}
+        style={
+          isMobileSize ? { height: `${visualViewPortHeight}px` } : undefined
+        }
       >
         <PostWriteHeader isSubmitActive={isValid} onBack={handleBack} />
 
