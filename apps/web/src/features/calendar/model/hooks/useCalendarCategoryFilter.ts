@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 import { useQueryClient } from '@tanstack/react-query';
 import { debounce } from 'es-toolkit';
@@ -29,6 +29,7 @@ export const useCalendarCategoryFilter = ({
   const { data: savedFilter, isPending: isFilterPending } =
     useCalendarFilter(userId);
   const { mutate: saveCategories } = useUpdateCalendarFilterMutation();
+  const latestSaveIdRef = useRef(0);
 
   const saveCategoriesDebounced = useMemo(
     () => debounce(saveCategories, SAVE_DEBOUNCE_MS),
@@ -46,7 +47,7 @@ export const useCalendarCategoryFilter = ({
     (category) => allowedCategories.includes(category),
   );
 
-  const toggleCategory = (
+  const toggleCategory = async (
     category: CalendarScheduleType,
     isChecked: boolean,
   ) => {
@@ -57,11 +58,29 @@ export const useCalendarCategoryFilter = ({
       ? [...otherCategories, category]
       : otherCategories;
 
-    queryClient.setQueryData<CalendarFilter>(calendarQueryKeys.filter(userId), {
+    const filterQueryKey = calendarQueryKeys.filter(userId);
+    latestSaveIdRef.current += 1;
+    const saveId = latestSaveIdRef.current;
+
+    // 저장 실패로 되돌리는 재조회가 새 선택을 덮어쓰지 않도록 먼저 취소한다
+    await queryClient.cancelQueries({ queryKey: filterQueryKey });
+    queryClient.setQueryData<CalendarFilter>(filterQueryKey, {
       categories: nextCategories,
     });
-    saveCategoriesDebounced(nextCategories);
+    saveCategoriesDebounced(nextCategories, {
+      onError: () => {
+        // 더 새로운 선택이 있으면 그 저장이 전체 목록을 다시 보내므로 되돌리지 않는다
+        if (saveId !== latestSaveIdRef.current) return;
+        void queryClient.invalidateQueries({ queryKey: filterQueryKey });
+      },
+    });
   };
 
-  return { selectedCategories, isFilterPending, toggleCategory };
+  return {
+    selectedCategories,
+    isFilterPending,
+    // 서버 값을 모르는 채로 저장하면 기존 선택을 덮어쓰므로 받은 뒤에만 바꿀 수 있다
+    isFilterLoaded: savedFilter !== undefined,
+    toggleCategory,
+  };
 };

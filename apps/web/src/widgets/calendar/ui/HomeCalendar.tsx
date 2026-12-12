@@ -64,8 +64,12 @@ export function HomeCalendar({
   const scheduleParams = isEnrolled
     ? scheduleApiParams
     : { ...scheduleApiParams, types: [...GRADUATE_CATEGORIES] };
-  const { selectedCategories, isFilterPending, toggleCategory } =
-    useCalendarCategoryFilter({ userId, allowedCategories: categories });
+  const {
+    selectedCategories,
+    isFilterPending,
+    isFilterLoaded,
+    toggleCategory,
+  } = useCalendarCategoryFilter({ userId, allowedCategories: categories });
   const scrollToRestore = useRef<number | null>(null);
 
   useEffect(() => {
@@ -129,9 +133,9 @@ export function HomeCalendar({
           <Checkbox
             key={type}
             checked={selectedCategories.includes(type)}
-            disabled={isFilterPending}
+            disabled={!isFilterLoaded}
             onCheckedChange={(checked) => {
-              toggleCategory(type, checked);
+              void toggleCategory(type, checked);
               trackMixpanelEvent({
                 name: 'home_calendar_filter_changed',
                 properties: {
@@ -182,7 +186,9 @@ function HomeCalendarGrid({
     : [];
 
   useEffect(() => {
-    if (isPending || scrollToRestore.current === null) return;
+    if (isPending || isFilterPending || scrollToRestore.current === null) {
+      return;
+    }
 
     const frame = requestAnimationFrame(() => {
       const container = getScrollContainer();
@@ -192,7 +198,7 @@ function HomeCalendarGrid({
       scrollToRestore.current = null;
     });
     return () => cancelAnimationFrame(frame);
-  }, [isPending, month, scrollToRestore]);
+  }, [isFilterPending, isPending, month, scrollToRestore]);
 
   return (
     <>
