@@ -3,7 +3,6 @@ import { ADMIN_BASE_URL } from '@/shared/config';
 export const ROUTES = Object.freeze({
   /** 홈 */
   HOME: '/home',
-  SCHEDULE: '/home/calendar',
   LOCKER: '/locker',
   CEREMONY: '/ceremony',
   NOTIFICATION: '/notification',
