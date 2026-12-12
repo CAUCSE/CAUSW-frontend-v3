@@ -1,4 +1,4 @@
-import { type ReactNode, Suspense } from 'react';
+import type { ReactNode } from 'react';
 
 import Link from 'next/link';
 
@@ -19,19 +19,26 @@ import {
 import { useHomeEvents } from '@/entities/home-event';
 
 import { COPY, EXTERNAL_ROUTES, ROUTES } from '@/shared/constants';
-import { QueryErrorBoundary } from '@/shared/ui';
-
-const renderNothing = () => null;
 
 export function HomeActionSections({ isEnrolled }: { isEnrolled: boolean }) {
+  // 조회에 실패하거나 이벤트가 없으면 섹션을 숨긴다
+  const { data: events = [] } = useHomeEvents();
+
   return (
     <>
-      {/* 이벤트 조회가 실패해도 홈의 나머지 영역은 그대로 보여준다 */}
-      <Suspense fallback={null}>
-        <QueryErrorBoundary FallbackComponent={renderNothing}>
-          <HomeEventSection />
-        </QueryErrorBoundary>
-      </Suspense>
+      {events.length > 0 && (
+        <HomeActionSection title="이벤트">
+          {events.map(({ id, title, landingUrl }) => (
+            <HomeActionLink
+              key={id}
+              label={title}
+              href={landingUrl}
+              icon={<SpeakerColored size={18} />}
+              external
+            />
+          ))}
+        </HomeActionSection>
+      )}
 
       {isEnrolled && (
         <HomeActionSection title="바로가기">
@@ -74,25 +81,6 @@ export function HomeActionSections({ isEnrolled }: { isEnrolled: boolean }) {
         />
       </HomeActionSection>
     </>
-  );
-}
-
-function HomeEventSection() {
-  const { data: events } = useHomeEvents();
-  if (events.length === 0) return null;
-
-  return (
-    <HomeActionSection title="이벤트">
-      {events.map(({ id, title, landingUrl }) => (
-        <HomeActionLink
-          key={id}
-          label={title}
-          href={landingUrl}
-          icon={<SpeakerColored size={18} />}
-          external
-        />
-      ))}
-    </HomeActionSection>
   );
 }
 
