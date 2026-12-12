@@ -1,0 +1,1 @@
+export { getHomeEvents } from './get';

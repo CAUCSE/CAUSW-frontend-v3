@@ -16,20 +16,23 @@ import {
   Text,
 } from '@causw/cds';
 
+import { useHomeEvents } from '@/entities/home-event';
+
 import { COPY, EXTERNAL_ROUTES, ROUTES } from '@/shared/constants';
 
-import { HOME_EVENTS } from '../../config/homeEvents';
-
 export function HomeActionSections({ isEnrolled }: { isEnrolled: boolean }) {
+  // 조회에 실패하거나 이벤트가 없으면 섹션을 숨긴다
+  const { data: events = [] } = useHomeEvents();
+
   return (
     <>
-      {HOME_EVENTS.length > 0 && (
+      {events.length > 0 && (
         <HomeActionSection title="이벤트">
-          {HOME_EVENTS.map(({ title, href }) => (
+          {events.map(({ id, title, landingUrl }) => (
             <HomeActionLink
-              key={href}
+              key={id}
               label={title}
-              href={href}
+              href={landingUrl}
               icon={<SpeakerColored size={18} />}
               external
             />
