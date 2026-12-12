@@ -1,6 +1,9 @@
-import { API } from '@/shared/api';
+import {
+  type CalendarFilter,
+  type CalendarScheduleType,
+} from '@/entities/calendar';
 
-import { type CalendarFilter, type CalendarScheduleType } from '../model';
+import { API } from '@/shared/api';
 
 export const updateCalendarFilter = (categories: CalendarScheduleType[]) => {
   return API.patch<CalendarFilter>('/api/v2/users/me/calendar-filter', {

@@ -2,12 +2,11 @@
 
 import { useMutation } from '@tanstack/react-query';
 
-import {
-  type CalendarScheduleType,
-  updateCalendarFilter,
-} from '@/entities/calendar';
+import { type CalendarScheduleType } from '@/entities/calendar';
 
 import { toast } from '@/shared/model';
+
+import { updateCalendarFilter } from '../../api';
 
 export const useUpdateCalendarFilterMutation = () => {
   return useMutation({
