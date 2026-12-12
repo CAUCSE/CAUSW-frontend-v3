@@ -30,12 +30,15 @@ export function HomePageContent() {
     });
   }, [myInfo.academicStatus, myInfo.id, myInfo.onboardingStatus]);
 
+  const isEnrolled = myInfo.academicStatus === 'ENROLLED';
+
   return (
     <div className="tablet:px-5 tablet:pt-5 min-h-full bg-white">
       <div className="max-w-desktop tablet:pb-8 mx-auto w-full pb-(--mobile-nav-clearance)">
         <HomeCalendar
           key={myInfo.id}
           userId={myInfo.id}
+          isEnrolled={isEnrolled}
           headerAction={<NotificationBell />}
           banner={
             <Suspense fallback={null}>
@@ -44,7 +47,7 @@ export function HomePageContent() {
           }
         />
 
-        <HomeActionSections isEnrolled={myInfo.academicStatus === 'ENROLLED'} />
+        <HomeActionSections isEnrolled={isEnrolled} />
       </div>
     </div>
   );

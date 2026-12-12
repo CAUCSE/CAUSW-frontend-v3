@@ -36,6 +36,8 @@ const CATEGORIES = [
   'HOLIDAY',
   'CEREMONY',
 ] as const;
+// 졸업생에게는 재학생 대상 일정(학사, 학부, 학생회)을 노출하지 않는다
+const GRADUATE_CATEGORIES = ['CCSSAA', 'HOLIDAY', 'CEREMONY'] as const;
 
 type CalendarReturnState = {
   userId: string;
@@ -45,18 +47,24 @@ type CalendarReturnState = {
 
 export function HomeCalendar({
   userId,
+  isEnrolled,
   headerAction,
   banner,
 }: {
   userId: string;
+  isEnrolled: boolean;
   headerAction: ReactNode;
   banner: ReactNode;
 }) {
   const { viewMonth, setViewMonth, scheduleApiParams } = useCalendarMonth({
     includeAdjacentDays: true,
   });
+  const categories = isEnrolled ? CATEGORIES : GRADUATE_CATEGORIES;
+  const scheduleParams = isEnrolled
+    ? scheduleApiParams
+    : { ...scheduleApiParams, types: [...GRADUATE_CATEGORIES] };
   const { selectedCategories, isFilterPending, toggleCategory } =
-    useCalendarCategoryFilter({ userId, allowedCategories: CATEGORIES });
+    useCalendarCategoryFilter({ userId, allowedCategories: categories });
   const scrollToRestore = useRef<number | null>(null);
 
   useEffect(() => {
@@ -106,7 +114,7 @@ export function HomeCalendar({
         <HomeCalendarGrid
           key={[dateKey(viewMonth), ...selectedCategories].join(':')}
           month={viewMonth}
-          params={scheduleApiParams}
+          params={scheduleParams}
           selectedCategories={selectedCategories}
           isFilterPending={isFilterPending}
           scrollToRestore={scrollToRestore}
@@ -116,7 +124,7 @@ export function HomeCalendar({
 
       <fieldset className="tablet:grid-cols-3 grid min-w-0 grid-cols-2 gap-x-8 gap-y-2 border-b-[0.75rem] border-gray-100 px-6 py-4">
         <legend className="sr-only">일정 카테고리 필터</legend>
-        {CATEGORIES.map((type) => (
+        {categories.map((type) => (
           <Checkbox
             key={type}
             checked={selectedCategories.includes(type)}
