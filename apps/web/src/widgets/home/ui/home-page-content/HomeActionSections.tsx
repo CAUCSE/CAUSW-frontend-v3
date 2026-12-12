@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, Suspense } from 'react';
 
 import Link from 'next/link';
 
@@ -16,26 +16,22 @@ import {
   Text,
 } from '@causw/cds';
 
-import { COPY, EXTERNAL_ROUTES, ROUTES } from '@/shared/constants';
+import { useHomeEvents } from '@/entities/home-event';
 
-import { HOME_EVENTS } from '../../config/homeEvents';
+import { COPY, EXTERNAL_ROUTES, ROUTES } from '@/shared/constants';
+import { QueryErrorBoundary } from '@/shared/ui';
+
+const renderNothing = () => null;
 
 export function HomeActionSections({ isEnrolled }: { isEnrolled: boolean }) {
   return (
     <>
-      {HOME_EVENTS.length > 0 && (
-        <HomeActionSection title="이벤트">
-          {HOME_EVENTS.map(({ title, href }) => (
-            <HomeActionLink
-              key={href}
-              label={title}
-              href={href}
-              icon={<SpeakerColored size={18} />}
-              external
-            />
-          ))}
-        </HomeActionSection>
-      )}
+      {/* 이벤트 조회가 실패해도 홈의 나머지 영역은 그대로 보여준다 */}
+      <Suspense fallback={null}>
+        <QueryErrorBoundary FallbackComponent={renderNothing}>
+          <HomeEventSection />
+        </QueryErrorBoundary>
+      </Suspense>
 
       {isEnrolled && (
         <HomeActionSection title="바로가기">
@@ -78,6 +74,25 @@ export function HomeActionSections({ isEnrolled }: { isEnrolled: boolean }) {
         />
       </HomeActionSection>
     </>
+  );
+}
+
+function HomeEventSection() {
+  const { data: events } = useHomeEvents();
+  if (events.length === 0) return null;
+
+  return (
+    <HomeActionSection title="이벤트">
+      {events.map(({ id, title, landingUrl }) => (
+        <HomeActionLink
+          key={id}
+          label={title}
+          href={landingUrl}
+          icon={<SpeakerColored size={18} />}
+          external
+        />
+      ))}
+    </HomeActionSection>
   );
 }
 
