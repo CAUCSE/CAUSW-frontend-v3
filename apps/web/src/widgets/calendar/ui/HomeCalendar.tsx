@@ -10,6 +10,8 @@ import {
 
 import { Calendar, Checkbox } from '@causw/cds';
 
+import { useCalendarCategoryFilter } from '@/features/calendar';
+
 import {
   CALENDAR_EVENTS_TYPE_MAP,
   type CalendarScheduleParams,
@@ -19,7 +21,6 @@ import {
   useCalendarSchedules,
 } from '@/entities/calendar';
 
-import { useLocalStorage } from '@/shared/hooks';
 import { QueryErrorBoundary } from '@/shared/ui';
 import { getScrollContainer } from '@/shared/utils';
 
@@ -54,21 +55,8 @@ export function HomeCalendar({
   const { viewMonth, setViewMonth, scheduleApiParams } = useCalendarMonth({
     includeAdjacentDays: true,
   });
-  const [selectedCategories, setSelectedCategories] = useLocalStorage<string[]>(
-    `calendar-categories:${userId}`,
-    [],
-    {
-      initializeWithValue: false,
-      deserializer: (raw) => {
-        const parsed: unknown = JSON.parse(raw);
-        return Array.isArray(parsed)
-          ? parsed.filter((value): value is string =>
-              CATEGORIES.some((type) => type === value),
-            )
-          : [];
-      },
-    },
-  );
+  const { selectedCategories, isFilterPending, toggleCategory } =
+    useCalendarCategoryFilter({ userId, allowedCategories: CATEGORIES });
   const scrollToRestore = useRef<number | null>(null);
 
   useEffect(() => {
@@ -120,6 +108,7 @@ export function HomeCalendar({
           month={viewMonth}
           params={scheduleApiParams}
           selectedCategories={selectedCategories}
+          isFilterPending={isFilterPending}
           scrollToRestore={scrollToRestore}
           onNavigate={saveReturnState}
         />
@@ -131,13 +120,8 @@ export function HomeCalendar({
           <Checkbox
             key={type}
             checked={selectedCategories.includes(type)}
-            onCheckedChange={(checked) =>
-              setSelectedCategories((current) =>
-                checked
-                  ? [...current, type]
-                  : current.filter((item) => item !== type),
-              )
-            }
+            disabled={isFilterPending}
+            onCheckedChange={(checked) => toggleCategory(type, checked)}
             className="rounded-xs outline-blue-700 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 [&>span:first-of-type]:size-4"
           >
             <Checkbox.Indicator />
@@ -156,21 +140,25 @@ function HomeCalendarGrid({
   month,
   params,
   selectedCategories,
+  isFilterPending,
   scrollToRestore,
   onNavigate,
 }: {
   month: Date;
   params: CalendarScheduleParams;
   selectedCategories: string[];
+  isFilterPending: boolean;
   scrollToRestore: RefObject<number | null>;
   onNavigate: () => void;
 }) {
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const { data: schedules = [], isPending } = useCalendarSchedules(params);
-  const visibleSchedules = selectedCategories.length
+  const filteredSchedules = selectedCategories.length
     ? schedules.filter(({ type }) => selectedCategories.includes(type))
     : schedules;
+  // 저장된 필터를 받기 전에는 전체 일정이 잠깐 보이지 않도록 비워 둔다
+  const visibleSchedules = isFilterPending ? [] : filteredSchedules;
   const selectedItems = selectedDate
     ? schedulesOnDate(visibleSchedules, selectedDate)
     : [];
@@ -190,7 +178,7 @@ function HomeCalendarGrid({
 
   return (
     <>
-      <section aria-label="월간 일정" aria-busy={isPending}>
+      <section aria-label="월간 일정" aria-busy={isPending || isFilterPending}>
         <Calendar
           hideHeader
           month={month}
