@@ -57,9 +57,7 @@ export function HomeCalendar({
   headerAction: ReactNode;
   banner: ReactNode;
 }) {
-  const { viewMonth, setViewMonth, scheduleApiParams } = useCalendarMonth({
-    includeAdjacentDays: true,
-  });
+  const { viewMonth, setViewMonth, scheduleApiParams } = useCalendarMonth();
   const categories = isEnrolled ? CATEGORIES : GRADUATE_CATEGORIES;
   const scheduleParams = isEnrolled
     ? scheduleApiParams
