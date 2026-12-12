@@ -8,7 +8,10 @@ import { LatestSystemNoticePopupCard } from '@/widgets/system-notices';
 
 import { useMyInfoSuspenseQuery } from '@/entities/auth';
 
-import { trackMixpanelHomeReached } from '@/shared/lib/analytics';
+import {
+  trackMixpanelEvent,
+  trackMixpanelHomeReached,
+} from '@/shared/lib/analytics';
 
 import { HomeActionSections } from './HomeActionSections';
 
@@ -28,6 +31,7 @@ export function HomePageContent() {
       userId: myInfo.id,
       academicStatus: myInfo.academicStatus,
     });
+    trackMixpanelEvent({ name: 'home_viewed' });
   }, [myInfo.academicStatus, myInfo.id, myInfo.onboardingStatus]);
 
   const isEnrolled = myInfo.academicStatus === 'ENROLLED';

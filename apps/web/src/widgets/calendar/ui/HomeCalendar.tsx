@@ -21,6 +21,7 @@ import {
   useCalendarSchedules,
 } from '@/entities/calendar';
 
+import { trackMixpanelEvent } from '@/shared/lib/analytics';
 import { QueryErrorBoundary } from '@/shared/ui';
 import { getScrollContainer } from '@/shared/utils';
 
@@ -129,7 +130,16 @@ export function HomeCalendar({
             key={type}
             checked={selectedCategories.includes(type)}
             disabled={isFilterPending}
-            onCheckedChange={(checked) => toggleCategory(type, checked)}
+            onCheckedChange={(checked) => {
+              toggleCategory(type, checked);
+              trackMixpanelEvent({
+                name: 'home_calendar_filter_changed',
+                properties: {
+                  category: type.toLowerCase() as Lowercase<typeof type>,
+                  is_enabled: checked,
+                },
+              });
+            }}
             className="rounded-xs outline-blue-700 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 [&>span:first-of-type]:size-4"
           >
             <Checkbox.Indicator />
@@ -194,6 +204,12 @@ function HomeCalendarGrid({
           onOpenDateEvents={(date, trigger) => {
             triggerRef.current = trigger;
             setSelectedDate(date);
+            trackMixpanelEvent({
+              name: 'home_calendar_date_opened',
+              properties: {
+                schedule_count: schedulesOnDate(visibleSchedules, date).length,
+              },
+            });
           }}
           className="min-w-0 md:min-w-0"
         />
