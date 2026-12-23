@@ -1,9 +1,10 @@
-import { APP_STORE_URL, GOOGLE_PLAY_URL } from '@/shared/constants';
-
 import {
   ANDROID_PACKAGE_NAME,
-  STICKY_APP_BANNER_HIDE_DURATION,
-} from '../config';
+  APP_STORE_URL,
+  GOOGLE_PLAY_URL,
+} from '@/shared/constants';
+
+import { STICKY_APP_BANNER_HIDE_DURATION } from '../config';
 
 export type StickyAppBannerOS = 'ios' | 'android' | 'unknown';
 
