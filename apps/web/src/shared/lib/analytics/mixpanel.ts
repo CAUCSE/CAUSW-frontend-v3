@@ -4,6 +4,11 @@ import mixpanel from 'mixpanel-browser';
 
 import { ENVIRONMENT, MIXPANEL_TOKEN } from '@/shared/config';
 
+export type StickyBannerEventName =
+  | 'view_sticky_banner'
+  | 'click_sticky_banner_cta'
+  | 'click_sticky_banner_close';
+
 export type MixpanelAuthMethod = 'email' | 'kakao' | 'google' | 'apple';
 export type MixpanelAcademicStatus = 'enrolled' | 'graduated';
 export type MixpanelOnboardingViewEventName =
@@ -15,6 +20,10 @@ const ONBOARDING_USER_ID_KEY = 'mixpanel_onboarding_user_id';
 const UNIDENTIFIED_ONBOARDING_USER = 'unidentified';
 
 type MixpanelEvent =
+  | {
+      name: StickyBannerEventName;
+      properties: Record<string, string | boolean>;
+    }
   | { name: 'app_opened'; properties?: never }
   | {
       name:
@@ -69,7 +78,23 @@ const ensureInitialized = () => {
   return true;
 };
 
+/**
+ * 페이지 이탈(외부 마켓 이동 등) 직전에 발생하는 이벤트.
+ * mixpanel 기본값이 batch_requests(최대 5초 대기)라 그냥 track 하면 이동과 함께 전송이
+ * 밀리므로, 이 이벤트들은 배치를 건너뛰고 sendBeacon 으로 즉시 전송한다.
+ */
+const PAGE_LEAVE_EVENT_NAMES: ReadonlySet<MixpanelEvent['name']> = new Set([
+  'click_sticky_banner_cta',
+]);
+
 const sendEvent = ({ name, properties }: MixpanelEvent) => {
+  if (PAGE_LEAVE_EVENT_NAMES.has(name)) {
+    mixpanel.track(name, properties, {
+      transport: 'sendBeacon',
+      send_immediately: true,
+    });
+    return;
+  }
   mixpanel.track(name, properties);
 };
 
