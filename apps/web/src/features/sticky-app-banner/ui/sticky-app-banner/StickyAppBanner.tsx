@@ -12,7 +12,7 @@ const ctaClassName =
   'shrink-0 bg-gray-700 px-3 text-white active:bg-gray-800 enabled:hover:bg-gray-700 enabled:active:bg-gray-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black';
 
 export const StickyAppBanner = () => {
-  const { bannerRef, visible, environment, showHelp, openHelp, close, track } =
+  const { visible, environment, showHelp, openHelp, close, track } =
     useStickyAppBanner();
 
   const { os, inApp } = environment;
@@ -22,9 +22,8 @@ export const StickyAppBanner = () => {
 
   return (
     <aside
-      ref={bannerRef}
       aria-label="크자회 앱 안내"
-      className="z-sticky fixed inset-x-0 top-0 border-b border-gray-200 bg-white pt-[env(safe-area-inset-top,0px)] md:hidden"
+      className="shrink-0 border-b border-gray-200 bg-white pt-[env(safe-area-inset-top,0px)] md:hidden"
     >
       <div className="flex min-h-20 items-center gap-3 py-3 pr-3 pl-5 max-[359px]:gap-2 max-[359px]:pr-1 max-[359px]:pl-3">
         <Image

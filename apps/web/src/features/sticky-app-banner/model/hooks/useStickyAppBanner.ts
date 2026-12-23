@@ -4,11 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Capacitor } from '@capacitor/core';
 
-import { useIsomorphicLayoutEffect } from '@/shared/hooks';
 import { type StickyBannerEventName } from '@/shared/lib/analytics';
 
 import {
-  STICKY_APP_BANNER_HEIGHT_VAR,
   STICKY_APP_BANNER_HIDE_DURATION,
   STICKY_APP_BANNER_MEDIA_QUERY,
   STICKY_APP_BANNER_STORAGE_KEY,
@@ -20,7 +18,6 @@ import { getBannerEnvironment, getHiddenUntil } from '../policy';
 export const useStickyAppBanner = () => {
   const [visible, setVisible] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
-  const bannerRef = useRef<HTMLElement>(null);
   const hiddenUntilRef = useRef(0);
   const storageWriteFailedRef = useRef(false);
   const impressionRef = useRef(false);
@@ -29,6 +26,7 @@ export const useStickyAppBanner = () => {
     typeof navigator === 'undefined'
       ? getBannerEnvironment('')
       : getBannerEnvironment(navigator.userAgent, navigator.maxTouchPoints);
+  const { os } = environment;
 
   const track = (eventName: StickyBannerEventName, store?: string) =>
     trackStickyAppBannerEvent(eventName, { ...environment, store });
@@ -36,10 +34,6 @@ export const useStickyAppBanner = () => {
   // 노출 여부: 모바일 폭 + 웹(네이티브 앱 아님) + iOS/Android 판별됨 + 숨김 기간 지남
   useEffect(() => {
     const media = window.matchMedia(STICKY_APP_BANNER_MEDIA_QUERY);
-    const { os } = getBannerEnvironment(
-      navigator.userAgent,
-      navigator.maxTouchPoints,
-    );
     let timer: ReturnType<typeof setTimeout> | undefined;
     const refresh = () => {
       clearTimeout(timer);
@@ -82,27 +76,7 @@ export const useStickyAppBanner = () => {
       window.removeEventListener('pageshow', refresh);
       document.removeEventListener('visibilitychange', refresh);
     };
-  }, []);
-
-  // 본문이 배너에 가려지지 않도록 실제 배너 높이를 CSS 변수로 기록
-  useIsomorphicLayoutEffect(() => {
-    const banner = bannerRef.current;
-    if (!visible || !banner) return;
-
-    const { style } = document.documentElement;
-    const measure = () =>
-      style.setProperty(
-        STICKY_APP_BANNER_HEIGHT_VAR,
-        `${banner.getBoundingClientRect().height}px`,
-      );
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(banner);
-    return () => {
-      observer.disconnect();
-      style.removeProperty(STICKY_APP_BANNER_HEIGHT_VAR);
-    };
-  }, [visible]);
+  }, [os]);
 
   useEffect(() => {
     const recordImpression = () => {
@@ -142,7 +116,6 @@ export const useStickyAppBanner = () => {
   };
 
   return {
-    bannerRef,
     visible,
     environment,
     showHelp,
