@@ -49,7 +49,7 @@ export const StickyAppBanner = () => {
             href={getMarketLink(os, inApp)}
             onClick={() => {
               track('click_sticky_banner_cta', os);
-              if (inApp) openHelp();
+              if (os === 'android' && inApp) openHelp();
             }}
           >
             앱 열기
