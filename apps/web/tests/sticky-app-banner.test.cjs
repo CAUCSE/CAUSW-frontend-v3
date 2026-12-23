@@ -147,15 +147,16 @@ function loadMixpanel() {
   return { analytics, calls };
 }
 
-test('Mixpanel sends the CTA click by beacon even before identify', () => {
+test('Mixpanel sends banner events before identify and beacons the CTA click', () => {
   const { analytics, calls } = loadMixpanel();
   const properties = { os: 'ios', is_in_app: false };
 
   analytics.trackMixpanelEvent({ name: 'view_sticky_banner', properties });
   analytics.trackMixpanelEvent({ name: 'click_sticky_banner_cta', properties });
 
-  // 노출 이벤트는 identify 전까지 대기, CTA 클릭은 페이지 이탈 전에 즉시 전송
+  // identify 여부와 무관하게 즉시 전송되고, CTA 클릭만 배치를 건너뛴다
   assert.deepEqual(calls, [
+    ['track', 'view_sticky_banner', properties],
     [
       'track',
       'click_sticky_banner_cta',
@@ -166,11 +167,10 @@ test('Mixpanel sends the CTA click by beacon even before identify', () => {
 
   analytics.identifyMixpanelUser('user-1');
   assert.deepEqual(
-    calls.slice(1).map(([type, name]) => [type, name]),
+    calls.slice(2).map(([type, name]) => [type, name]),
     [
       ['identify', 'user-1'],
       ['track', 'app_opened'],
-      ['track', 'view_sticky_banner'],
     ],
   );
 });

@@ -15,10 +15,12 @@ import { QueryProviderWithDevtools, Toaster } from '@/shared/ui';
 
 import { MSWComponent } from './_mock';
 import {
+  AppReadyProvider,
   AuthRefreshProvider,
   DeepLinkProvider,
   ForceUpdateProvider,
   GlobalRoutingProvider,
+  MixpanelProvider,
   PushNotificationDeepLinkProvider,
 } from './_provider';
 
@@ -81,16 +83,20 @@ export default function RootLayout({
       <body className="antialiased select-none md:select-text">
         <MSWComponent>
           <QueryProviderWithDevtools>
-            <Toaster />
-            <ForceUpdateProvider>
-              <AuthRefreshProvider>
-                <GlobalRoutingProvider>
-                  <PushNotificationDeepLinkProvider>
-                    <DeepLinkProvider>{children}</DeepLinkProvider>
-                  </PushNotificationDeepLinkProvider>
-                </GlobalRoutingProvider>
-              </AuthRefreshProvider>
-            </ForceUpdateProvider>
+            <MixpanelProvider>
+              <Toaster />
+              <ForceUpdateProvider>
+                <AuthRefreshProvider>
+                  <GlobalRoutingProvider>
+                    <PushNotificationDeepLinkProvider>
+                      <DeepLinkProvider>
+                        <AppReadyProvider>{children}</AppReadyProvider>
+                      </DeepLinkProvider>
+                    </PushNotificationDeepLinkProvider>
+                  </GlobalRoutingProvider>
+                </AuthRefreshProvider>
+              </ForceUpdateProvider>
+            </MixpanelProvider>
           </QueryProviderWithDevtools>
         </MSWComponent>
       </body>
