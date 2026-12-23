@@ -28,7 +28,7 @@ export const StickyAppBanner = () => {
     >
       <div className="flex min-h-20 items-center gap-3 py-3 pr-3 pl-5 max-[359px]:gap-2 max-[359px]:pr-1 max-[359px]:pl-3">
         <Image
-          src="/images/brand/app-icon.png"
+          src="/images/favicon-128.png"
           alt="크자회 앱"
           width={40}
           height={40}
