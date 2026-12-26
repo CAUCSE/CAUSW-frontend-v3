@@ -11,6 +11,13 @@ export type StickyBannerEventName =
 
 export type MixpanelAuthMethod = 'email' | 'kakao' | 'google' | 'apple';
 export type MixpanelAcademicStatus = 'enrolled' | 'graduated';
+export type MixpanelCalendarCategory =
+  | 'academic'
+  | 'department'
+  | 'ccssaa'
+  | 'student_council'
+  | 'holiday'
+  | 'ceremony';
 export type MixpanelOnboardingViewEventName =
   | 'auth_method_viewed'
   | 'profile_info_viewed'
@@ -44,6 +51,15 @@ type MixpanelEvent =
   | {
       name: 'home_reached';
       properties: { academic_status: MixpanelAcademicStatus };
+    }
+  | { name: 'home_viewed'; properties?: never }
+  | {
+      name: 'home_calendar_date_opened';
+      properties: { schedule_count: number };
+    }
+  | {
+      name: 'home_calendar_filter_changed';
+      properties: { category: MixpanelCalendarCategory; is_enabled: boolean };
     }
   | {
       name: 'feed_viewed' | 'community_viewed';

@@ -8,7 +8,10 @@ import { LatestSystemNoticePopupCard } from '@/widgets/system-notices';
 
 import { useMyInfoSuspenseQuery } from '@/entities/auth';
 
-import { trackMixpanelHomeReached } from '@/shared/lib/analytics';
+import {
+  trackMixpanelEvent,
+  trackMixpanelHomeReached,
+} from '@/shared/lib/analytics';
 
 import { HomeActionSections } from './HomeActionSections';
 
@@ -28,7 +31,10 @@ export function HomePageContent() {
       userId: myInfo.id,
       academicStatus: myInfo.academicStatus,
     });
+    trackMixpanelEvent({ name: 'home_viewed' });
   }, [myInfo.academicStatus, myInfo.id, myInfo.onboardingStatus]);
+
+  const isEnrolled = myInfo.academicStatus === 'ENROLLED';
 
   return (
     <div className="tablet:px-5 tablet:pt-5 min-h-full bg-white">
@@ -36,6 +42,7 @@ export function HomePageContent() {
         <HomeCalendar
           key={myInfo.id}
           userId={myInfo.id}
+          isEnrolled={isEnrolled}
           headerAction={<NotificationBell />}
           banner={
             <Suspense fallback={null}>
@@ -44,7 +51,7 @@ export function HomePageContent() {
           }
         />
 
-        <HomeActionSections isEnrolled={myInfo.academicStatus === 'ENROLLED'} />
+        <HomeActionSections isEnrolled={isEnrolled} />
       </div>
     </div>
   );

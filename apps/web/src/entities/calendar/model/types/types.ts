@@ -34,3 +34,7 @@ export const CALENDAR_EVENTS_TYPE_MAP: Record<CalendarScheduleType, string> = {
   HOLIDAY: '공휴일',
   CEREMONY: '경조사',
 };
+
+export interface CalendarFilter {
+  categories: CalendarScheduleType[];
+}

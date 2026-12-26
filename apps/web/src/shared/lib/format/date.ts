@@ -117,17 +117,6 @@ export const formatToMonthDay = (dateString?: string | null) => {
   return `${month}/${day}`;
 };
 
-export const checkIsUpcoming = (endDateStr: string) => {
-  return new Date(endDateStr) >= new Date();
-};
-
-export const formatDateRangeDash = (start: string, end: string) => {
-  const s = new Date(start);
-  const e = new Date(end);
-  const sStr = `${s.getMonth() + 1}/${s.getDate()}`;
-  const eStr = `${e.getMonth() + 1}/${e.getDate()}`;
-  return sStr === eStr ? sStr : `${sStr} - ${eStr}`;
-};
 /**
  * 날짜를 API 전송용 ISO 형식으로 변환합니다.
  * @param date Date 객체

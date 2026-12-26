@@ -2,6 +2,7 @@ import { API } from '@/shared/api';
 import { withQuery } from '@/shared/utils';
 
 import {
+  type CalendarFilter,
   type CalendarScheduleResponse,
   type CalendarScheduleItem,
   type CalendarScheduleParams,
@@ -17,4 +18,8 @@ export const getCalendarSchedules = async (
 
   const response = await API.get<CalendarScheduleResponse>(url);
   return response.data ?? [];
+};
+
+export const getCalendarFilter = () => {
+  return API.get<CalendarFilter>('/api/v2/users/me/calendar-filter');
 };
