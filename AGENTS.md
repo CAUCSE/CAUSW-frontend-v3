@@ -41,7 +41,7 @@ npx cap open ios              # 또는 android
 
 **자동화**
 
-- Prettier를 사용한 포맷팅이 원칙이므로, 수동 정렬하지 말고 `pnpm format:fix` 를 실행한다.
+- Prettier를 사용한 포맷팅이 원칙이다. 수정한 파일을 대상으로 포맷팅하며, 전체 포맷팅이 필요한 경우에만 `pnpm format:fix` 를 실행한다.
 - `git commit` 시 `lint-staged` 가 스테이징된 `.{js,jsx,ts,tsx}` 에 `eslint --fix` + `prettier --write` 를 적용한다. 커밋 후 파일이 달라져 있어도 되돌리지 않는다. 훅이 실패하면 코드를 고친다. `--no-verify` 로 우회하지 않는다.
 - import 순서는 `import/order` 가 강제한다. 수동으로 바꾸지 않는다.
 
@@ -67,7 +67,7 @@ npx cap open ios              # 또는 android
 **FSD 아키텍처 규칙**
 
 - 단방향 import만 허용한다: `app → _pages → widgets → features → entities → shared`
-- `app` 은 비즈니스 로직/도메인 지식 금지, `_pages` 는 로직/데이터 가공 없이 `widgets` 조합만 담당(Pages Router 충돌 회피용), `shared` 는 도메인 지식 금지
+- `app` 은 비즈니스 로직/도메인 지식 금지, `_pages` 는 로직/데이터 가공 없이 `widgets` 조합만 담당, `shared` 는 도메인 지식 금지
 - 다른 `feature` 에 의존하지 않는다.
 - `entities`, `features`, `widgets` 내부 허용 세그먼트는 `model`, `ui`, `api`, `config`, `lib` 만 사용한다. `hooks/`, `services/`, `utils/` 세그먼트 생성 금지(`hooks`, `services` → `model/`, `utils` → `lib/`)
 - 레이어 단위 `index.ts`(`entities/index.ts`, `features/index.ts`, `widgets/index.ts`) 금지. 슬라이스 외부에서는 슬라이스 루트 `index.ts` 를 통해서만 import 하고(`@/entities/post`), 내부 세그먼트 직접 import(`@/entities/post/ui`) 를 피한다. 내부 전용 코드는 export 하지 않는다.
@@ -92,7 +92,27 @@ npx cap open ios              # 또는 android
 - `.env*`, `apps/web/android/local.properties`, `*.keystore` 를 커밋하지 않는다. 비밀값을 코드, 문서, 커밋 메시지에 적지 않는다.
 - 배포용 Capacitor 동기화(`sync:*:dev`, `sync:*:prod`)를 실행하지 않는다. 로컬 테스트는 `sync:*:local-dev` 만 사용한다. 배포는 사람이 수행한다.
 
-## 5. 이슈 / 브랜치 / 커밋 / PR
+## 5. 작업 원칙
+
+**작업 전**
+
+- `git status` 로 작업 트리 상태를 먼저 확인한다. 사용자의 미커밋 변경이 있으면 그것과 이번 작업을 구분한다.
+- 관련 컴포넌트, API, 훅, 타입, 기존 구현을 먼저 탐색한 뒤 작업한다.
+- 구현 방향이 불명확하거나 요구사항에 모순이 있으면 가정하지 말고 사용자에게 확인한다.
+
+**작업 중**
+
+- 기존 코드의 문제를 발견해도 현재 작업과 무관하면 고치지 말고 보고만 한다.
+- 새 라이브러리나 의존성을 추가하기 전에 기존 패키지로 해결 가능한지 확인하고 사용자 승인을 받는다.
+- 사용자가 작성한 미커밋 변경을 임의로 수정하거나 되돌리지 않는다.
+
+**작업 후**
+
+- `git diff` 로 변경 내용을 확인한다.
+- 검사가 실패하면 기존 코드의 문제인지 이번 변경 때문인지 구분해서 보고한다.
+- 사용자의 요청 없이 커밋, 푸시, PR 생성·병합을 수행하지 않는다.
+
+## 6. 이슈 / 브랜치 / 커밋 / PR
 
 아래 순서로 진행한다. 이미 이슈나 브랜치가 있으면 해당 단계를 재사용한다. GitHub에 생성 혹은 수정하기 전에 사용자에게 내용을 보여주고 확인을 받는다.
 
@@ -134,7 +154,7 @@ Conventional Commits 를 따른다. `commitlint` 가 검사하며 허용 type �
 - 제목은 `[작업라벨/#이슈번호] 작업 요약` 형식을 쓴다. 예: `[REFACTOR/#320] 인증 흐름 단순화`
 - 이슈번호는 브랜치 이름에 포함된 번호와 일치해야 하고, 요약은 이슈 제목과 의미가 맞아야 한다.
 
-## 6. 완료 기준
+## 7. 완료 기준
 
 아래가 모두 통과해야 작업이 끝난 것으로 본다.
 
